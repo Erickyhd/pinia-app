@@ -1,26 +1,26 @@
 import api from "../api/api";
 
 // CREAR
-export const crearProducto = (data) => {
+export const crearProductoService = (data) => {
   return api.post("/crearProducto", data);
 };
 
 // LISTAR
-export const listarProductos = () => {
+export const listarProductosService = () => {
   return api.get("/listarProductos");
 };
 
 // MOSTRAR POR ID
-export const mostrarProductoId = (id) => {
+export const mostrarProductoIdService = (id) => {
   return api.get(`/mostraPrducto/${id}`);
 };
 
 // ACTUALIZAR
-export const actualizarProducto = (id, data) => {
+export const actualizarProductoService = (id, data) => {
   return api.put(`/actualizarProducto/${id}`, data);
 };
 
 // ELIMINAR (actualizar estado auditoria)
-export const eliminarProducto = (id) => {
+export const eliminarProductoService = (id) => {
   return api.put(`/eliminarProducto/${id}`);
 };

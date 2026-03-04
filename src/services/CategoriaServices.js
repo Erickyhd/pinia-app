@@ -1,21 +1,21 @@
 import api from "../api/api";
 
-export const listarCategoria = () => {
+export const listarCategoriaService = () => {
   return api.get("/listarCategoria");
 };
 
-export const listarCategoriaId = (id) => {
+export const listarCategoriaIdService = (id) => {
   return api.get(`/listarCategoria/${id}`);
 };
 
-export const crearCategoria = (data) => {
+export const crearCategoriaService = (data) => {
   return api.post(`/crearRegistro`, data);
 };
 
-export const actualizarCategoria = (id) => {
+export const actualizarCategoriaService = (id) => {
   return api.put(`/actualizarRegistro/${id}`);
 };
 
-export const borrarCategoria = (id) => {
+export const borrarCategoriaService = (id) => {
   return api.put(`/eliminarRegistro/${id}`);
 };

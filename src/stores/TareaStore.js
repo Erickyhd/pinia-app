@@ -1,11 +1,11 @@
 import { defineStore } from "pinia";
 
 import {
-  listarProductos,
-  crearProducto,
-  actualizarProducto,
-  eliminarProducto,
-  mostrarProductoId,
+  listarProductosService,
+  crearProductoService,
+  actualizarProductoService,
+  eliminarProductoService,
+  mostrarProductoIdService,
 } from "../services/ProductoServices";
 
 export const useProductoStore = defineStore("producto", {
