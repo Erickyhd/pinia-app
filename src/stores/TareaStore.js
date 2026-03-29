@@ -30,7 +30,7 @@ export const useProductoStore = defineStore("producto", {
       this.error = null;
 
       try {
-        const { data } = await listarProductos();
+        const { data } = await listarProductosService();
         this.listaProductos = data;
       } catch (error) {
         this.error =
@@ -47,7 +47,7 @@ export const useProductoStore = defineStore("producto", {
       this.error = null;
 
       try {
-        const { data: nuevoProducto } = await crearProducto(data);
+        const { data: nuevoProducto } = await crearProductoService(data);
 
         // Actualización local profesional
         this.listaProductos.push(nuevoProducto);
@@ -62,11 +62,11 @@ export const useProductoStore = defineStore("producto", {
     // =========================
     // MOSTRAR POR ID
     // =========================
-    async obtenerProductoPorId(id) {
+    async mostrarProductoId(id) {
       this.error = null;
 
       try {
-        const { data } = await mostrarProductoId(id);
+        const { data } = await mostrarProductoIdService(id);
         this.productoSeleccionado = data;
       } catch (error) {
         this.error =
@@ -81,7 +81,7 @@ export const useProductoStore = defineStore("producto", {
       this.error = null;
 
       try {
-        const { data: productoActualizado } = await actualizarProducto(
+        const { data: productoActualizado } = await actualizarProductoService(
           id,
           data,
         );
@@ -112,7 +112,7 @@ export const useProductoStore = defineStore("producto", {
       this.error = null;
 
       try {
-        await eliminarProducto(id);
+        await eliminarProductoService(id);
 
         // Eliminar del state
         this.listaProductos = this.listaProductos.filter(
