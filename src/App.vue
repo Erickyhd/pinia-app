@@ -1,308 +1,183 @@
 <script setup>
 import { onMounted, ref } from "vue";
 import { useProductoStore } from "./stores/TareaStore";
+import Header from "./components/Layout/Header.vue";
+import Sidebar from "./components/Sidebar.vue";
+import ProductosModule from "./modules/Productos/index.vue";
 
 const store = useProductoStore();
+const vistaActual = ref('formulario'); // 'formulario' o 'lista'
+const sidebarAbierto = ref(true);
 
+// Cargar productos al montar el componente
 onMounted(() => {
   store.listarProductos();
 });
 
-const idEditando = ref(null);
-const nombre = ref("");
-const codigo = ref("");
-const precio = ref(0);
-const stock = ref(0);
-
-const limpiarFormulario = () => {
-  idEditando.value = null;
-  nombre.value = "";
-  codigo.value = "";
-  precio.value = 0;
-  stock.value = 0;
+const cambiarVista = (vista) => {
+  vistaActual.value = vista;
 };
 
-const guardarProducto = async () => {
-  const data = {
-    nombre: nombre.value,
-    codigo: codigo.value,
-    precio: precio.value,
-    stock: stock.value,
-  };
-
-  try {
-    if (idEditando.value) {
-      await store.actualizarProductoAPI(idEditando.value, data);
-    } else {
-      await store.crearNuevoProducto(data);
-    }
-
-    limpiarFormulario();
-  } catch (error) {
-    console.error(error);
-  }
-};
-
-const editarProducto = (producto) => {
-  idEditando.value = producto.id;
-  nombre.value = producto.nombre;
-  codigo.value = producto.codigo;
-  precio.value = producto.precio;
-  stock.value = producto.stock;
-};
-
-const eliminarProducto = async (id) => {
-  if (confirm("¿Seguro que deseas eliminar este producto?")) {
-    await store.eliminarProductoAPI(id);
-  }
+const toggleSidebar = () => {
+  sidebarAbierto.value = !sidebarAbierto.value;
 };
 </script>
 
 <template>
-  <div class="container">
-
-    <h1 class="titulo">Gestión de Productos</h1>
-
-    <!-- LOADING -->
-    <p v-if="store.loading" class="loading">
-      Cargando productos...
-    </p>
-
-    <!-- ERROR -->
-    <p v-if="store.error" class="error">
-      {{ store.error }}
-    </p>
-
-    <div class="grid">
-
-      <!-- ========================= -->
-      <!-- FORMULARIO -->
-      <!-- ========================= -->
-      <div class="card">
-        <h2>{{ idEditando ? "Editar Producto" : "Registrar Producto" }}</h2>
-
-        <form @submit.prevent="guardarProducto" class="form">
-
-          <div class="form-group">
-            <label>Nombre</label>
-            <input v-model="nombre" type="text" required />
-          </div>
-
-          <div class="form-group">
-            <label>Código</label>
-            <input v-model="codigo" type="text" required />
-          </div>
-
-          <div class="form-group">
-            <label>Precio</label>
-            <input v-model.number="precio" type="number" required />
-          </div>
-
-          <div class="form-group">
-            <label>Stock</label>
-            <input v-model.number="stock" type="number" required />
-          </div>
-
-          <div class="botones">
-            <button type="submit" class="btn-primary">
-              {{ idEditando ? "Actualizar" : "Registrar" }}
-            </button>
-
-            <button
-              type="button"
-              v-if="idEditando"
-              @click="limpiarFormulario"
-              class="btn-secondary"
-            >
-              Cancelar
-            </button>
-          </div>
-
-        </form>
-      </div>
-
-      <!-- ========================= -->
-      <!-- LISTA -->
-      <!-- ========================= -->
-      <div class="card">
-        <h2>Lista de Productos</h2>
-
-        <p class="total">
-          Total: {{ store.totalProductos }}
-        </p>
-
-        <div v-if="store.listaProductos.length === 0">
-          No hay productos registrados.
+  <v-app>
+    <Header 
+      :sidebarAbierto="sidebarAbierto"
+      @toggleSidebar="toggleSidebar"
+    />
+    
+    <Sidebar 
+      :sidebarAbierto="sidebarAbierto"
+      @toggleSidebar="toggleSidebar"
+      @cambiar-vista="cambiarVista"
+    />
+    
+    <v-main class="main-content">
+      <div class="content-wrapper">
+        <h1 class="app-title">Sistema de Gestión de Productos</h1>
+        <p class="app-subtitle">Utiliza el sidebar para registrar y gestionar tus productos</p>
+        
+        <!-- Mensajes de estado -->
+        <div class="status-container">
+          <v-alert
+            v-if="store.loading"
+            type="info"
+            variant="tonal"
+            class="loading"
+            icon="mdi-loading"
+            border="start"
+            border-color="primary"
+          >
+            Cargando productos...
+          </v-alert>
+          
+          <v-alert
+            v-if="store.error"
+            type="error"
+            variant="tonal"
+            class="error"
+            icon="mdi-alert-circle"
+            border="start"
+            border-color="error"
+          >
+            {{ store.error }}
+          </v-alert>
         </div>
 
-        <ul class="lista">
-          <li
-            v-for="producto in store.listaProductos"
-            :key="producto.id"
-            class="item"
-          >
-            <div class="info">
-              <strong>{{ producto.nombre }}</strong>
-              <span>Código: {{ producto.codigo }}</span>
-              <span>Precio: S/ {{ producto.precio }}</span>
-              <span>Stock: {{ producto.stock }}</span>
-            </div>
-
-            <div class="acciones">
-              <button
-                @click="editarProducto(producto)"
-                class="btn-warning"
-              >
-                Editar
-              </button>
-
-              <button
-                @click="eliminarProducto(producto.id)"
-                class="btn-danger"
-              >
-                Eliminar
-              </button>
-            </div>
-          </li>
-        </ul>
+        <!-- Contenido según la vista -->
+        <div class="content-card">
+          <ProductosModule @cambiar-vista="cambiarVista" />
+        </div>
       </div>
-
-    </div>
-  </div>
+    </v-main>
+  </v-app>
 </template>
 
 <style scoped>
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 30px;
-  font-family: Arial, sans-serif;
+.main-content {
+  padding: 40px;
+  margin-left: 280px; /* Ancho del sidebar */
+  transition: margin-left 0.3s ease;
+  min-height: calc(100vh - 64px); /* Altura menos header */
 }
 
-.titulo {
-  text-align: center;
+/* Cuando el sidebar está cerrado */
+:deep(.v-navigation-drawer--mini-variant) ~ .main-content {
+  margin-left: 70px;
+}
+
+.content-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.app-title {
+  color: #111827;
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.app-subtitle {
+  color: #6b7280;
+  font-size: 1.1rem;
+  margin-bottom: 40px;
+  font-weight: 500;
+}
+
+.status-container {
   margin-bottom: 30px;
 }
 
 .loading {
-  color: #2563eb;
-  text-align: center;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+  text-align: center !important;
+  font-weight: 600 !important;
 }
 
 .error {
-  color: #dc2626;
-  text-align: center;
-  margin-bottom: 20px;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+  text-align: center !important;
+  font-weight: 600 !important;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
-}
-
-.card {
+.content-card {
   background: #ffffff;
-  padding: 25px;
-  border-radius: 10px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e7eb;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  min-height: 600px;
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
+.content-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
 }
 
-.form-group {
-  display: flex;
-  flex-direction: column;
+/* Responsive design */
+@media (max-width: 960px) {
+  .main-content {
+    margin-left: 260px;
+  }
 }
 
-input {
-  padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  transition: 0.2s;
+@media (max-width: 600px) {
+  .main-content {
+    margin-left: 0;
+    padding: 24px;
+  }
+  
+  :deep(.v-navigation-drawer--mini-variant) ~ .main-content {
+    margin-left: 0;
+  }
+  
+  .app-title {
+    font-size: 2rem;
+  }
+  
+  .content-card {
+    padding: 24px;
+  }
 }
 
-input:focus {
-  border-color: #2563eb;
-  outline: none;
-}
-
-.botones {
-  display: flex;
-  gap: 10px;
-}
-
-button {
-  padding: 8px 14px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: bold;
-  transition: 0.2s;
-}
-
-.btn-primary {
-  background: #2563eb;
-  color: white;
-}
-
-.btn-primary:hover {
-  background: #1d4ed8;
-}
-
-.btn-secondary {
-  background: #9ca3af;
-  color: white;
-}
-
-.btn-warning {
-  background: #f59e0b;
-  color: white;
-}
-
-.btn-danger {
-  background: #dc2626;
-  color: white;
-}
-
-.lista {
-  list-style: none;
-  padding: 0;
-}
-
-.item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #f9fafb;
-  padding: 12px;
-  border-radius: 8px;
-  margin-bottom: 10px;
-}
-
-.info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.acciones {
-  display: flex;
-  gap: 8px;
-}
-
-.total {
-  margin-bottom: 15px;
-  font-weight: bold;
-}
-
-@media (max-width: 768px) {
-  .grid {
-    grid-template-columns: 1fr;
+@media (max-width: 480px) {
+  .app-title {
+    font-size: 1.5rem;
+  }
+  
+  .content-card {
+    padding: 20px;
   }
 }
 </style>
